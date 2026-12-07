@@ -79,7 +79,7 @@ jobs:
 
       - name: npm publish
         if: ${{ inputs.package-manager  == 'npm'}}
-        uses: JS-DevTools/npm-publish@0fd2f4369c5d6bcfcde6091a7c527d810b9b5c3f # v4
+        uses: JS-DevTools/npm-publish@adb65b3e0d15329b47ad3b279d8b5afd05ef77ad # v4
         with:
           tag: ${{ steps.tag.outputs.tag }}
 
