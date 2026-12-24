@@ -1,0 +1,44 @@
+name: Download PR ID
+description: Download the pull request number uploaded by upload-pr-id and expose it as an output
+
+inputs:
+  run-id:
+    description: The workflow run id to download the artifact from
+    required: false
+    default: ${{ github.event.workflow_run.id }}
+  workflow:
+    description: The workflow file name or id
+    required: false
+    default: ${{ github.event.workflow_run.workflow_id }}
+  github-token:
+    description: GitHub token
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  id:
+    description: The pull request number
+    value: ${{ steps.pr.outputs.id }}
+
+runs:
+  using: composite
+  steps:
+    - name: Download PR ID artifact
+      uses: dawidd6/action-download-artifact@a92c7ae74cf1df8810783758581e485ac3aaa309 # v28
+      with:
+        github_token: ${{ inputs.github-token }}
+        workflow: ${{ inputs.workflow }}
+        run_id: ${{ inputs.run-id }}
+        name: pr-id
+        path: ${{ runner.temp }}
+
+    - name: Validate PR ID and set output
+      id: pr
+      shell: bash
+      run: |
+        pr_id=$(cat "$RUNNER_TEMP/pr-id.txt")
+        if ! [[ "$pr_id" =~ ^[0-9]+$ ]]; then
+          echo "::error::Invalid PR id in pr-id.txt: expected digits only"
+          exit 1
+        fi
+        echo "id=$pr_id" >> "$GITHUB_OUTPUT"
