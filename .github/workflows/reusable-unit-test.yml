@@ -80,16 +80,9 @@ jobs:
           path: _site.zip
           retention-days: 5
 
-      - name: Save PR number
+      - name: Upload PR ID
         if: ${{ always() }}
-        run: echo ${{ github.event.number }} > ./pr-id.txt
-
-      - name: Upload PR number
-        if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: pr
-          path: ./pr-id.txt
+        uses: TDesignOteam/workflows/actions/upload-pr-id@main
 
   build:
     runs-on: ubuntu-latest

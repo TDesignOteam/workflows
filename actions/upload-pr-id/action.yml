@@ -1,0 +1,28 @@
+name: Upload PR ID
+description: Save the pull request number to an artifact so workflow_run triggered workflows can use it
+
+inputs:
+  pr-id:
+    description: Pull request number. Defaults to the number of the triggering pull request
+    required: false
+    default: ${{ github.event.number }}
+  retention-days:
+    description: Duration after which the artifact will expire in days. 0 means using the default retention period
+    required: false
+    default: '5'
+
+runs:
+  using: composite
+  steps:
+    - name: Write PR ID to file
+      shell: bash
+      env:
+        PR_ID: ${{ inputs.pr-id }}
+      run: echo "$PR_ID" > "$RUNNER_TEMP/pr-id.txt"
+
+    - name: Upload PR ID artifact
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: pr-id
+        path: ${{ runner.temp }}/pr-id.txt
+        retention-days: ${{ inputs.retention-days }}
