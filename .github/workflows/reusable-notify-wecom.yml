@@ -88,15 +88,11 @@ jobs:
           body = html.unescape(body)
           body = re.sub(r"\n{3,}", "\n\n", body).strip()
 
-          feature_heading = "### 🚀 Features"
-          feature_start = body.find(feature_heading)
-          if feature_start != -1:
-              content_start = feature_start + len(feature_heading)
-              separator_start = body.find("---", content_start)
-              if separator_start != -1:
-                  body = body[feature_start:separator_start].strip()
-              else:
-                  body = body[feature_start:].strip()
+          # 从首个更新分类开始，只保留分隔线前的第一种语言。
+          first_heading = re.search(r"^[ \t]{0,3}###[ \t]+", body, flags=re.M)
+          if first_heading:
+              body = body[first_heading.start():]
+          body = re.split(r"^[ \t]*---[ \t]*\r?$", body, maxsplit=1, flags=re.M)[0].strip()
 
           body = re.sub(
               r"^([ \t]{0,3}###[ \t]+[^\r\n]*)(\r?\n)(?:[ \t]*\r?\n)+",
